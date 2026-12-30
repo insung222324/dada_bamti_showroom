@@ -335,8 +335,8 @@ function hand(c1,c2,c3,{thumb=.6,grip=.02,side=1,len=.6,bare=false}={}){
  for(let f=0;f<4;f++){const L=[.034,.027,.021].map(v=>v*[.94,1.05,1,.82][f]),r=[.0098,.0101,.0098,.0088][f];let m=mat(o,(-.0305+f*.0203)*side,0,-.018,-c1*(1+f*.04),(-.05+f*.035)*-side);
   [L[0],L[1],L[2]].forEach((l,i)=>{put(new THREE.CapsuleGeometry(r*(1-i*.05),l,4,10),mat(m,0,0,-l/2,PI/2),i?B:A);if(bare&&i==2)put(new THREE.SphereGeometry(r*.72,10,8).scale(1,.35,1.15),mat(m,0,r*.72,-l*.98),N);m=mat(m,0,0,-l,-[c2,c3,0][i])})}
  let t=mat(o,-.036*side,-.006,.03,-.35,.75*side,0);put(new THREE.CapsuleGeometry(.0125,.03,4,10),mat(t,0,0,-.016,PI/2),A);t=mat(t,0,0,-.034,-thumb,-.55*side);put(new THREE.CapsuleGeometry(.0108,.026,4,10),mat(t,0,0,-.013,PI/2),B);t=mat(t,0,0,-.028,-thumb*.6,-.3*side);put(new THREE.CapsuleGeometry(.0098,.018,4,10),mat(t,0,0,-.009,PI/2),B);if(bare)put(new THREE.SphereGeometry(.0075,10,8).scale(1,.35,1.2),mat(t,0,.0072,-.018),N);
- const w=mat(o,0,0,.06,PI/2+(bare?-.6:.12));put(new THREE.CylinderGeometry(.03,.031,.04,18).scale(1,1,.72),mat(w,0,.012,0),A);if(bare){put(new THREE.CylinderGeometry(.041,.0285,.3,22).scale(1,1,.88),mat(w,0,.17,0),A);put(new THREE.CylinderGeometry(.056,.05,len-.27,22),mat(w,0,.27+(len-.27)/2,0),C);put(new THREE.SphereGeometry(.0415,16,12),mat(w,0,.32,0),A)}else{put(new THREE.TorusGeometry(.031,.006,8,20).scale(1,.75,1),mat(w,0,.034,0,PI/2),B);put(new THREE.CylinderGeometry(.044,.034,len,20).scale(1,1,.85),mat(w,0,.03+len/2,0),C)}
- const g=new THREE.Group();mesh(merge(A),bare?M.skin:M.glove,0,0,0,g);mesh(merge(B),bare?M.skin:M.gloveP,0,0,0,g);if(bare)mesh(merge(N),M.nail,0,0,0,g);mesh(merge(C),M.sleeve,0,0,0,g);return g}
+ const w=mat(o,0,0,.06,PI/2+(bare?-.6:.12));put(new THREE.CylinderGeometry(.03,.031,.04,18).scale(1,1,.72),mat(w,0,.012,0),A);if(bare){put(new THREE.CylinderGeometry(.041,.0285,.3,22).scale(1,1,.88),mat(w,0,.17,0),A);put(new THREE.CylinderGeometry(.056,.05,len-.27,22),mat(w,0,.27+(len-.27)/2,0),C);put(new THREE.SphereGeometry(.0415,16,12),mat(w,0,.32,0),A)}else{put(new THREE.TorusGeometry(.031,.006,8,20).scale(1,.75,1),mat(w,0,.034,0,PI/2),B);if(len)put(new THREE.CylinderGeometry(.044,.034,len,20).scale(1,1,.85),mat(w,0,.03+len/2,0),C)}
+ const g=new THREE.Group();g.userData.g=grip;mesh(merge(A),bare?M.skin:M.glove,0,0,0,g);mesh(merge(B),bare?M.skin:M.gloveP,0,0,0,g);if(bare)mesh(merge(N),M.nail,0,0,0,g);if(C.length)mesh(merge(C),M.sleeve,0,0,0,g);return g}
 const rig=new THREE.Group();sink.add(rig); const T={}; const tool=(n,g)=>{T[n]=g;g.visible=false;rig.add(g);return g};
 // 밸브 돌리는 손
 {const g=tool('vh',new THREE.Group()),h=hand(.6,.75,.5,{thumb:.5,grip:.016});h.position.set(0,.004,.008);h.rotation.x=.5;g.add(h)}
@@ -347,7 +347,7 @@ const rig=new THREE.Group();sink.add(rig); const T={}; const tool=(n,g)=>{T[n]=g
 {const g=tool('bw',new THREE.Group()),j=new THREE.Shape();j.absarc(0,0,.031,-.4,PI+.4);j.absarc(0,0,.0205,PI+.15,-.15,true);j.closePath();const e=new THREE.ExtrudeGeometry(j,{depth:.009,bevelEnabled:true,bevelThickness:.001,bevelSize:.001,bevelSegments:2,curveSegments:20});e.rotateX(PI/2);mesh(e,M.steel,0,.011,0,g);
  mesh(cyl(.0055,.2,.001,18),M.steel,0,-.19,.034,g);const b=mesh(cyl(.006,.13,.002,18),M.rubber,-.065,-.187,.034,g);b.rotation.z=-PI/2;const h=hand(1.35,1.45,.8,{thumb:.8,grip:.012});h.position.set(0,-.19,.034);h.rotation.set(.75,-.75,0,'YXZ');g.add(h)}
 // 수전 드는 손 / 호스 잡는 손 (세로로 쥐기)
-{const g=tool('fh',new THREE.Group()),h=hand(.2,.9,.95,{thumb:.7,grip:.0245,len:1.15});h.rotation.set(-.12,.95,-PI/2,'YXZ');g.add(h)}
+{const g=tool('fh',new THREE.Group()),h=hand(.2,.9,.95,{thumb:.7,grip:.0245,len:0});h.rotation.set(-.12,.75,-PI/2,'YXZ');g.add(h);g.userData.h=h}
 {const g=tool('hh',new THREE.Group()),h=hand(1.35,1.45,.75,{thumb:.85,grip:.008});h.rotation.set(.45,.6,-PI/2,'YXZ');g.add(h)}
 // 레버를 잡는 맨손 (팔이 어깨까지 이어짐)
 {const g=tool('lh',new THREE.Group()),h=hand(.3,.62,.45,{thumb:.3,grip:.006,len:.72,bare:true});h.rotation.x=.6;h.position.set(.006,-.022,.036);g.add(h)}
@@ -355,10 +355,10 @@ const rig=new THREE.Group();sink.add(rig); const T={}; const tool=(n,g)=>{T[n]=g
 {const g=tool('nh',new THREE.Group()),h=hand(.75,.8,.4,{thumb:.5,grip:.024});h.rotation.set(.95,-.7,0,'YXZ');h.position.set(.0,-.016,.004);g.add(h)}
 // 청소 천
 {const g=tool('cl',new THREE.Group()),c=new THREE.PlaneGeometry(.15,.14,18,18);c.rotateX(-PI/2);const a=c.attributes.position;for(let i=0;i<a.count;i++){const x=a.getX(i),z=a.getZ(i),e=Math.max(Math.abs(x)/.075,Math.abs(z)/.07);a.setY(i,.0065+.004*Math.sin(x*75+z*30)+.0035*Math.sin(z*95-x*22)+Math.max(0,e-.55)*.02*Math.sin(x*60+z*48)-Math.max(0,e-.8)*.02)}c.computeVertexNormals();
- mesh(c,S({color:0x6fa7bb,roughness:1,normalMap:fabN,side:THREE.DoubleSide}),0,0,0,g);const h=hand(.28,.3,.2,{thumb:.25,grip:.004});h.position.set(0,.008,.015);h.rotation.set(-.18,.35,0);g.add(h)}
+ mesh(c,S({color:0x6fa7bb,roughness:1,normalMap:fabN,side:THREE.DoubleSide}),0,0,0,g);const h=hand(.28,.3,.2,{thumb:.25,grip:.004,len:0});h.position.set(0,.008,.015);h.rotation.set(-.18,.72,0);g.add(h);g.userData.h=h}
 // 세정제 분무기 (노즐이 원점, 분사 방향 -x 아래)
 {const g=tool('sp',new THREE.Group()),b=new THREE.Group();b.position.set(.045,-.012,0);g.add(b);mesh(cyl(.031,.13,.012,30),S({color:0xdcebf0,roughness:.2,transparent:true,opacity:.85}),0,-.175,0,b);mesh(cyl(.0315,.06,.0005,30),S({color:0x2f7fa3,roughness:.5}),0,-.145,0,b);mesh(cyl(.012,.03,.002,24,.01),M.ceramic,0,-.047,0,b);mesh(rbox(.075,.022,.022,.006,2),M.ceramic,-.006,.004,0,b);mesh(cyl(.006,.01),S({color:0x2f7fa3,roughness:.5}),-.043,.005,0,b).rotation.z=PI/2;const tr=mesh(rbox(.007,.04,.012,.003),S({color:0x2f7fa3,roughness:.5}),-.026,-.022,0,b);tr.rotation.z=-.3;
- const h=hand(1.2,1.2,.6,{thumb:.7,grip:.016});h.position.set(.0,-.042,0);h.rotation.set(0,1.45,-PI/2,'YXZ');b.add(h)}
+ const h=hand(1.2,1.2,.6,{thumb:.7,grip:.016,len:0});h.position.set(.0,-.042,0);h.rotation.set(0,1.1,-PI/2,'YXZ');b.add(h);g.userData.h=h}
 
 /* ───────────── 얼굴: 구를 변형해 이목구비를 만들고, 눈·눈썹·입술은 캔버스에 직접 그림 ───────────── */
 const sst=(a,b,x)=>{const t=clamp((x-a)/(b-a),0,1);return t*t*(3-2*t)},gs=(x,y,cx,cy,sx,sy)=>Math.exp(-((x-cx)**2/(sx*sx)+(y-cy)**2/(sy*sy))/2);
@@ -420,16 +420,16 @@ function buildHead(h,skin){
  for(const s of[-1,1]){const e=new THREE.Group();e.position.set(s*.0775,-.006,.012);e.rotation.set(.12,s*.42,s*-.1);h.add(e);
   const o=mesh(new THREE.SphereGeometry(.02,16,14),skin,0,0,0,e);o.scale.set(.28,1.5,.82);const r=mesh(new THREE.TorusGeometry(.0155,.0036,8,26),skin,s*.0045,.005,.002,e);r.rotation.set(0,PI/2,-.55);r.scale.set(1,1.45,1);const lb=mesh(new THREE.SphereGeometry(.0085,12,10),skin,s*.001,-.026,-.004,e);lb.scale.set(.5,1,.8)}}
 /* ───────────── 내 캐릭터 (아래를 보면 몸이, 거울에는 전신이 보임) ───────────── */
-const me=new THREE.Group();scene.add(me);const legs=[],arms=[];
+const me=new THREE.Group();scene.add(me);const legs=[],arms=[],foreM=[],handM=[];const torso=new THREE.Group();let headG;
 {const skin=M.skin,shirt=S({color:0x34424e,roughness:.95,normalMap:fabF,normalScale:new THREE.Vector2(.5,.5)}),pants=S({color:0x2b2e33,roughness:.95}),shoe=S({color:0xe8e8e5,roughness:.6}),apron=S({color:0x1d2022,roughness:.9,normalMap:fabN});
- const L=(o,l)=>{o.traverse(m=>m.layers.set(l));return o},b=new THREE.Group();b.position.z=.13;me.add(b);
- const prof=[[0,.86],[.12,.865],[.155,.9],[.15,1.02],[.163,1.18],[.176,1.3],[.168,1.38],[.12,1.43],[.06,1.455],[0,1.46]].map(p=>new THREE.Vector2(...p));
- const t=mesh(new THREE.LatheGeometry(prof,28),shirt,0,0,0,b);t.scale.set(1.12,1,.66);L(t,2);
- const ap=mesh(new THREE.LatheGeometry([[.158,.62],[.166,.8],[.163,.92],[.155,1.02],[.168,1.18],[.176,1.27]].map(p=>new THREE.Vector2(...p)),20,PI-1,2),apron,0,0,0,b);apron.side=THREE.DoubleSide;ap.scale.set(1.14,1,.71);L(ap,2);
+ const L=(o,l)=>{o.traverse(m=>m.layers.set(l));return o},b=new THREE.Group();b.position.z=.13;me.add(b);torso.position.y=.9;b.add(torso);const u=new THREE.Group();u.position.y=-.9;torso.add(u);
+ const prof=[[0,.86],[.12,.865],[.155,.9],[.15,1.02],[.163,1.18],[.176,1.3],[.17,1.385],[.125,1.44],[.075,1.468],[.05,1.474],[0,1.474]].map(p=>new THREE.Vector2(...p));
+ const t=mesh(new THREE.LatheGeometry(prof,28),shirt,0,0,0,u);t.scale.set(1.12,1,.66);L(t,2);
+ const ap=mesh(new THREE.LatheGeometry([[.158,.62],[.166,.8],[.163,.92],[.155,1.02],[.168,1.18],[.176,1.27]].map(p=>new THREE.Vector2(...p)),20,PI-1,2),apron,0,0,0,u);apron.side=THREE.DoubleSide;ap.scale.set(1.14,1,.71);L(ap,2);
  for(const s of[-1,1]){const g=new THREE.Group();g.position.set(s*.088,.9,0);b.add(g);mesh(cyl(.058,.82,.01,18,.083),pants,0,-.84,0,g);const f=mesh(new THREE.SphereGeometry(.05,18,12),shoe,0,-.865,-.045,g);f.scale.set(.92,.68,2.4);L(g,2);legs.push(g);
-  const a=new THREE.Group();a.position.set(s*.2,1.355,0);a.rotation.z=s*.1;b.add(a);mesh(new THREE.CapsuleGeometry(.05,.26,6,14),shirt,0,-.14,0,a);const fa=mesh(new THREE.CapsuleGeometry(.037,.2,6,14),skin,0,-.39,-.03,a);fa.rotation.x=.25;const hd=mesh(new THREE.SphereGeometry(.043,14,10),skin,0,-.55,-.07,a);hd.scale.set(.6,1.15,.95);L(a,1);arms.push(a)}
- const h=new THREE.Group();h.position.set(0,1.61,-.02);b.add(h);
- mesh(cyl(.054,.15,.004,22),skin,0,-.215,.016,h);buildHead(h,skin);L(h,1)}
+  const a=new THREE.Group();a.position.set(s*.2,1.355,0);a.rotation.z=s*.1;u.add(a);mesh(new THREE.CapsuleGeometry(.05,.26,6,14),shirt,0,-.14,0,a);const fa=mesh(new THREE.CapsuleGeometry(.037,.2,6,14),skin,0,-.39,-.03,a);fa.rotation.x=.25;const hd=mesh(new THREE.SphereGeometry(.043,14,10),skin,0,-.55,-.07,a);hd.scale.set(.6,1.15,.95);L(a,1);arms.push(a);foreM.push(fa);handM.push(hd)}
+ const h=new THREE.Group();const hp=new THREE.Group();hp.position.set(0,1.53,.012);u.add(hp);headG=hp;h.position.set(0,.08,-.032);hp.add(h);
+ L(mesh(cyl(.056,.17,.004,24,.051),skin,0,1.385,.012,u),1);{const nb=mesh(new THREE.SphereGeometry(.0515,20,14),skin,0,1.55,.01,u);nb.scale.set(1,.8,1);L(nb,1);const cl=mesh(new THREE.TorusGeometry(.0585,.006,8,30),shirt,0,1.468,.008,u);cl.rotation.x=PI/2-.12;L(cl,1)}buildHead(h,skin);L(h,1)}
 
 /* ───────────── 조명 ───────────── */
 scene.add(new THREE.HemisphereLight(0xffffff,0xdfe3e3,.6));
@@ -547,7 +547,7 @@ async function replace(){
   await fly([P.x,EYE,P.z-WZ],[P.x,EYE-Math.sin(.52)*.9,P.z-WZ-Math.cos(.52)*.9],1.5);
   cam.layers.enable(2);mode='walk';document.body.classList.remove('cine');$('step').classList.remove('show');$('skip').style.display=''}}
 async function sequence(){
- const under=[[.1,.5,.98],[0,.66,.1]],vl=[[-.34,.6,.5],[-.12,.54,.05]],vr=[[.34,.6,.5],[.12,.54,.05]],nu=[[.25,.55,.27],[-.01,.752,.085]],lift=[[.44,1.5,1.02],[.03,1.13,.1]],top=[[.33,1.34,.74],[0,1.0,.1]],hole=[[.1,1.17,.36],[0,.855,.092]];
+ const under=[[.1,.5,.98],[0,.66,.1]],vl=[[-.34,.6,.5],[-.12,.54,.05]],vr=[[.34,.6,.5],[.12,.54,.05]],nu=[[.25,.55,.27],[-.01,.752,.085]],lift=[[.17,1.53,.9],[.0,1.16,.1]],top=[[.16,1.4,.74],[0,1.0,.1]],hole=[[.1,1.17,.36],[0,.855,.092]];
  step(1,'세면대 아래로 이동');await wait(.35);tween(1.4,t=>work.intensity=.55*t);await fly(...under,1.8);
  step(2,'양쪽 조절밸브 잠그기');await fly(...vl,1.1,.14);await turnValve(0,-1);await fly(...vr,1,.12);await turnValve(1,-1);await wait(.2);
  step(3,'조절밸브에서 호스 분리하기');await turnHose(1,1);await swingHose(1,0);await fly(...vl,1.1,.14);await turnHose(0,1);await swingHose(0,0);
@@ -555,7 +555,7 @@ async function sequence(){
  T.nh.visible=true;HANDN();const e=T.nh.position.clone();await tween(.4,t=>T.nh.position.set(e.x,e.y-(1-t)*.1,e.z+(1-t)*.1));A.ratchet(.7,9);
  let y0=nut.position.y;await tween(.8,t=>{nut.position.y=lerp(y0,-.094,t);nut.rotation.y-=.09;HANDN()});A.slide(.8);
  y0=nut.position.y;await tween(1,t=>{nut.position.y=y0-t*.37;HANDN()},t=>t*t);nut.visible=false;hide('nh');
- step(5,'수전 들어올려 빼내기');tween(1.4,t=>work.intensity=.55*(1-t));await fly(...top,1.7);
+ step(5,'수전 들어올려 빼내기');tween(1.4,t=>work.intensity=.55*(1-t));await fly(...top,1.9,.5);
  dirt.visible=true;dirt.material.opacity=1;
  const f=T.fh,grab=()=>{f.position.copy(faucet.position);f.position.y+=.062};f.scale.set(1,1,1);f.rotation.y=0;
  f.visible=true;await tween(.55,t=>{grab();f.position.x+=(1-t)*.3;f.position.z+=(1-t)*.15});A.thunk(.35);await tween(.3,t=>{faucet.rotation.y=.08*Math.sin(t*PI*2);faucet.position.y=DY+.002*t});
@@ -572,7 +572,7 @@ async function sequence(){
  await tween(1.1,t=>{faucet.position.set(1.0*(1-t),DY+.54-.1*t,FZ+.45*(1-t));grab()},t=>1-(1-t)*(1-t));A.slide(1.5);fly(...top,1.9);
  await tween(1.9,t=>{faucet.position.y=DY+.44*(1-t);grab()});A.thunk(1);faucet.position.copy(HOME);await wait(.25);
  {const p=f.position.clone();await tween(.5,t=>f.position.set(p.x+t*.3,p.y,p.z+t*.2));hide('fh')}
- step(9,'고정볼트로 단단히 고정하기');tween(1.4,t=>work.intensity=.55*t);await fly(...nu,1.7);nut.visible=true;T.nh.visible=true;
+ step(9,'고정볼트로 단단히 고정하기');tween(1.4,t=>work.intensity=.55*t);await fly(...nu,1.9,.5);nut.visible=true;T.nh.visible=true;
  await tween(1,t=>{nut.position.y=lerp(-.46,-.094,t);HANDN()},t=>1-(1-t)*(1-t));A.ratchet(.8,9);await tween(.9,t=>{nut.position.y=lerp(-.094,NUT_Y-.014,t);nut.rotation.y+=.09;HANDN()});
  {const p=T.nh.position.clone();await tween(.35,t=>T.nh.position.set(p.x,p.y-t*.1,p.z+t*.12));hide('nh')}await turnNut(1);
  step(10,'호스를 조절밸브에 연결하기');await fly(...vl,1.4,.3);await swingHose(0,1);await turnHose(0,-1);await fly(...vr,1,.12);await swingHose(1,1);await turnHose(1,-1);
@@ -595,7 +595,7 @@ async function operate(on){if(busy||mode!=='walk'||on===waterOn)return;busy=true
  T.lh.visible=true;arms[1].visible=false;await tween(.55,t=>placeHand(t));A.noise(0,.03,'bandpass',1100,1.5,.14);await wait(.08);
  const r0=lever.rotation.x,r1=on?-.24:0;let done=false;
  await tween(.42,t=>{lever.rotation.x=lerp(r0,r1,t);placeHand(1);if(!done&&t>(on?.25:.8)){done=true;setWater(on)}});await wait(.16);
- await tween(.5,t=>placeHand(1-t));T.lh.visible=false;arms[1].visible=true;busy=false;$('act').classList.remove('busy')}
+ await tween(.5,t=>placeHand(1-t));T.lh.visible=false;busy=false;$('act').classList.remove('busy')}
 $('bWat').onclick=()=>operate(!waterOn);
 let bub=0,tt=0;
 function stepWater(dt){wv=clamp(wv+(waterOn?dt*4.5:-dt*6),0,1);tt+=dt;const on=wv>0;water.visible=on;
@@ -618,7 +618,29 @@ function walk(dt){let mx=(keys.r?1:0)-(keys.l?1:0)+J.x,mz=(keys.b?1:0)-(keys.f?1
  const b=P.amt*.013*Math.abs(Math.sin(P.ph*PI));cam.position.set(P.x+c*P.amt*.006*Math.sin(P.ph*PI),EYE-b,P.z-s*P.amt*.006*Math.sin(P.ph*PI));cam.rotation.set(P.pitch,P.yaw,0);
  $('act').classList.toggle('show',Math.abs(P.x)<.85&&P.z<WZ+1.45&&Math.sin(P.yaw)*P.x+Math.cos(P.yaw)*(P.z-WZ-.2)>.25*Math.hypot(P.x,P.z-WZ-.2));if(P.z<WZ+1.45)$('hint').classList.add('hide');
  return v>1e-5}
-function body(){me.position.set(P.x,0,P.z);me.rotation.y=P.yaw;const s=Math.sin(P.ph*PI)*.42*P.amt;legs[0].rotation.x=s;legs[1].rotation.x=-s;arms[0].rotation.x=-s*.7;arms[1].rotation.x=s*.7}
+// 어깨 → 팔꿈치 → 손목을 잇는 팔 (1인칭과 거울에 같은 팔이 보임)
+const armG=new THREE.Group();armG.visible=false;scene.add(armG);
+const seg=(r0,r1)=>mesh(new THREE.CylinderGeometry(r1,r0,1,20,1,true).translate(0,.5,0),M.sleeve,0,0,0,armG),upA=seg(.05,.043),loA=seg(.043,.034),elb=mesh(new THREE.SphereGeometry(.0432,18,14),M.sleeve,0,0,0,armG),shB=mesh(new THREE.SphereGeometry(.053,18,14),M.sleeve,0,0,0,armG);shB.layers.set(1);const wrB=mesh(new THREE.SphereGeometry(.0355,16,12),M.sleeve,0,0,0,armG);
+const aS=V(),aE=V(),aW=V(),aD=V(),aP=V(),UP=V(0,1,0);
+const span=(m,a,b)=>{aD.subVectors(b,a);const l=aD.length();m.position.copy(a);m.scale.set(1,l,1);m.quaternion.setFromUnitVectors(UP,aD.divideScalar(l))};
+function linkArm(){const g=[T.fh,T.sp,T.cl].find(t=>t.visible);armG.visible=!!g;arms[1].visible=!g&&!T.lh.visible;if(!g)return;
+ torso.updateWorldMatrix(true,false);aS.set(.2,.455,0).applyMatrix4(torso.matrixWorld);const h=g.userData.h;h.updateWorldMatrix(true,false);aW.set(0,h.userData.g+.009,.122).applyMatrix4(h.matrixWorld);
+ const d=aS.distanceTo(aW),L=Math.max(.31,d*.505);aD.subVectors(aW,aS).divideScalar(d);aP.set(.55,-1,.1);aP.addScaledVector(aD,-aP.dot(aD)).normalize();aE.copy(aS).addScaledVector(aD,d/2).addScaledVector(aP,Math.sqrt(Math.max(0,L*L-d*d/4)));
+ span(upA,aS,aE);span(loA,aE,aW);elb.position.copy(aE);wrB.position.copy(aW);shB.position.copy(aS)}
+const BS={yaw:0,lean:0,hp:0,hy:0},aH=V();
+function body(){const cine=mode!=='walk',wrap=a=>Math.atan2(Math.sin(a),Math.cos(a));let ty=P.yaw,pit=P.pitch,ey=EYE,ex=P.x,ez=P.z,q=1;
+ if(cine){_d.subVectors(C.t,C.p);pit=Math.atan2(_d.y,Math.hypot(_d.x,_d.z));ty=Math.atan2(-_d.x,-_d.z);ex=C.p.x;ey=C.p.y;ez=C.p.z;q=.14}
+ // 낮아질수록 허리는 조금만 숙이고 나머지는 무릎을 굽혀 내려감 / 몸은 정면 쪽, 고개가 나머지를 돌림
+ const drop=Math.max(0,EYE-ey),lean=cine?.5*sst(.03,.45,drop):0,by=cine?clamp(wrap(ty),-.3,.3):ty;
+ if(cine)BS.yaw=wrap(BS.yaw);BS.yaw+=(cine?wrap(by-BS.yaw):by-BS.yaw)*q;BS.lean+=(lean-BS.lean)*q;
+ BS.hp+=(clamp((pit+BS.lean)*.85,-.55,.4)-BS.hp)*q;BS.hy+=(clamp(wrap(ty-BS.yaw),-.6,.6)-BS.hy)*q;
+ me.rotation.y=BS.yaw;torso.rotation.x=-BS.lean;headG.rotation.set(BS.hp,BS.hy,0,'YXZ');
+ // 눈 위치가 카메라와 같아지도록 몸 전체를 옮김
+ me.position.set(0,0,0);headG.updateWorldMatrix(true,false);aH.set(0,.05,-.142).applyMatrix4(headG.matrixWorld);
+ me.position.set(ex-aH.x,lerp(0,ey-aH.y,sst(0,.2,drop)),ez-aH.z);
+ const s=cine?0:Math.sin(P.ph*PI)*.42*P.amt;legs[0].rotation.x=s;legs[1].rotation.x=-s;arms[0].rotation.x=BS.lean*.9-s*.7;arms[1].rotation.x=BS.lean*.9+s*.7;
+ for(let i=0;i<2;i++){foreM[i].material=cine?M.sleeve:M.skin;handM[i].material=cine?M.glove:M.skin}
+ linkArm()}
 function frame(now){const raw=(now-last)/1000;last=now;const dt=clamp(raw,.001,.05);
  stepTweens(dt);let mv=false;if(mode==='walk')mv=walk(dt);else{cam.position.copy(C.p);cam.position.y+=.0016*Math.sin(now*.0011);cam.position.x+=.0014*Math.sin(now*.0008);cam.up.set(0,1,0);cam.lookAt(C.t)}
  body();stepWater(dt);stepDrops(dt);
